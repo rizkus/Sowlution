@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f4f4;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    .search-container {
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 15px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .search-box:focus {
+      border-color: #888;
+      outline: none;
+    }
+
+    .results-info {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .articles-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .article {
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      background: #fafafa;
+      padding: 15px;
+    }
+
+    .article-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .article-date {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .article-content {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .article-author {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .highlight {
+      background-color: yellow;
+      padding: 0 2px;
+    }
+
+    .no-results {
+      text-align: center;
+      color: #777;
+      padding: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Search</h1>
+
+    <div class="search-container">
+      <input
+        type="text"
+        class="search-box"
+        id="searchInput"
+        placeholder="Search"
+      />
+      <div class="results-info" id="resultsInfo"></div>
+    </div>
+
+    <div class="articles-container" id="articlesContainer"></div>
+  </div>
+
+  <script>
+    const articles = [
+      {
+        title: "test test abcde xo",
+        date: "2022",
+        author: "Ralph",
+        content: "Hello World how are you"
+      },
+      {
+        title: "test test abcde xo",
+        date: "2022",
+        author: "Ralph",
+        content: "Hello World how are you"
+      },
+      {
+        title: "test test abcde xo",
+        date: "2022",
+        author: "Ralph",
+        content: "Hello World how are you"
+      }
+    ];
+
+    let searchTimeout;
+    const searchInput = document.getElementById('searchInput');
+    const articlesContainer = document.getElementById('articlesContainer');
+    const resultsInfo = document.getElementById('resultsInfo');
+
+    displayArticles(articles);
+
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        performSearch(e.target.value);
+      }, 300);
+    });
+
+    function performSearch(searchTerm) {
+      if (!searchTerm.trim()) {
+        displayArticles(articles);
+        resultsInfo.textContent = '';
+        return;
+      }
+
+      const term = searchTerm.toLowerCase();
+      const filtered = articles.filter(article =>
+        article.title.toLowerCase().includes(term) ||
+        article.content.toLowerCase().includes(term) ||
+        article.author.toLowerCase().includes(term)
+      );
+
+      displayArticles(filtered, searchTerm);
+
+      resultsInfo.textContent = filtered.length
+        ? `${filtered.length} result${filtered.length > 1 ? 's' : ''} found`
+        : 'No articles found';
+    }
+
+    function displayArticles(articlesToDisplay, searchTerm = '') {
+      if (articlesToDisplay.length === 0) {
+        articlesContainer.innerHTML = '<div class="no-results">No articles found matching your search.</div>';
+        return;
+      }
+
+      articlesContainer.innerHTML = articlesToDisplay.map(article => {
+        let { title, content, author, date } = article;
+        if (searchTerm) {
+          const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
+          title = highlightText(title, regex);
+          content = highlightText(content, regex);
+          author = highlightText(author, regex);
+        }
+
+        return `
+          <div class="article">
+            <div class="article-title">${title}</div>
+            <div class="article-date">${date}</div>
+            <div class="article-content">${content}</div>
+            <div class="article-author">Author: ${author}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightText(text, regex) {
+      return text.replace(regex, '<span class="highlight">$1</span>');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+  </script>
+</body>
+</html>
